@@ -1,0 +1,32 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+infra/keys/*.pem
+infra/keys/*.key
+infra/keys/*.pub
+!infra/keys/.gitkeep
+
+# Java / Maven
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+*.class
+hs_err_pid*
+
+# Node
+**/node_modules/
+**/dist/
+**/.vite/
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local data and logs
+data/
+logs/
+*.log
