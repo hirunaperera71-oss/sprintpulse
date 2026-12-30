@@ -1,0 +1,25 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: project-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sprintpulse_projects}
+    username: ${SPRING_DATASOURCE_USERNAME:sprintpulse}
+    password: ${SPRING_DATASOURCE_PASSWORD:sprintpulse_dev}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

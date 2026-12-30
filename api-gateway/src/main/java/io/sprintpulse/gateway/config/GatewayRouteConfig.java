@@ -16,6 +16,11 @@ public class GatewayRouteConfig {
                                 .setName("authCircuitBreaker")
                                 .setFallbackUri("forward:/fallback/service")))
                         .uri("lb://AUTH-SERVICE"))
+                .route("project-service-explicit", r -> r.path("/api/v1/projects/**")
+                        .filters(f -> f.circuitBreaker(c -> c
+                                .setName("projectCircuitBreaker")
+                                .setFallbackUri("forward:/fallback/service")))
+                        .uri("lb://PROJECT-SERVICE"))
                 .build();
     }
 }
