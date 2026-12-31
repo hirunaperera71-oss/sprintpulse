@@ -16,3 +16,4 @@ public class Sprint {
  public String getGoal(){return goal;} public LocalDate getStartDate(){return startDate;} public LocalDate getEndDate(){return endDate;} public String getStatus(){return status;}
  public void update(String n,String g,LocalDate s,LocalDate e){name=n;goal=g;startDate=s;endDate=e;}
 }
+

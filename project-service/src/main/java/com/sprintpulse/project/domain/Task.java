@@ -26,3 +26,4 @@ public class Task {
   title=t;description=d;type=ty;status=st;priority=pr;assigneeEmail=a;dueDate=due;storyPoints=pts;sprint=sp;
  }
 }
+

@@ -10,3 +10,4 @@ public class SecurityConfig {
    .oauth2ResourceServer(o->o.jwt(j->{})).build();
  }
 }
+

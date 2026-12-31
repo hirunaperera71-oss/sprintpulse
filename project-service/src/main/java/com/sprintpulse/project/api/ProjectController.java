@@ -1,6 +1,6 @@
 package com.sprintpulse.project.api;
 import com.sprintpulse.project.domain.Project;
-import com.sprintpulse.project.repo.Repositories.Projects;
+import com.sprintpulse.project.repo.ProjectsRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.List;
@@ -9,9 +9,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-@RestController @RequestMapping("/api/projects")
+@RestController @RequestMapping("/api/v1/projects")
 public class ProjectController {
- private final Projects repo; public ProjectController(Projects r){repo=r;}
+ private final ProjectsRepository repo; public ProjectController(ProjectsRepository r){repo=r;}
  public record Request(@NotBlank @Size(max=120) String name,@NotBlank @Pattern(regexp="[A-Z][A-Z0-9]{1,9}") String projectKey,@Size(max=1000) String description){}
  public record View(Long id,String name,String projectKey,String description,String status,String ownerEmail){
   static View of(Project p){return new View(p.getId(),p.getName(),p.getProjectKey(),p.getDescription(),p.getStatus(),p.getOwnerEmail());}}
@@ -25,3 +25,5 @@ public class ProjectController {
   Project p=find(id);p.update(b.name().trim(),b.description(),null);return View.of(repo.save(p));}
  private Project find(Long id){return repo.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Project not found"));}
 }
+
+

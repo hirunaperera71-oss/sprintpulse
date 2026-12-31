@@ -16,3 +16,4 @@ public class Project {
  public String getDescription(){return description;} public String getStatus(){return status;} public String getOwnerEmail(){return ownerEmail;}
  public void update(String n,String d,String s){name=n;description=d;if(s!=null)status=s;}
 }
+
