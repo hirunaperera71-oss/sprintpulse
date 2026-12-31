@@ -1,0 +1,4 @@
+﻿sprintpulse:
+  jwt:
+    private-key: file:../infra/keys/jwt-private.pem
+    public-key: file:../infra/keys/jwt-public.pem
