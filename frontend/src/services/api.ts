@@ -1,5 +1,93 @@
-import type {Project,Sprint,Task} from "../types";
-const BASE=(import.meta.env.VITE_API_BASE_URL||"http://localhost:8888").replace(/\/$/,""); const KEY="sprintpulse_access_token"; export const token=()=>localStorage.getItem(KEY); export const logout=()=>localStorage.removeItem(KEY);
-async function req<T>(path:string,opts:RequestInit={}):Promise<T>{const h=new Headers(opts.headers);h.set("Content-Type","application/json");if(token())h.set("Authorization",`Bearer ${token()}`);const r=await fetch(BASE+path,{...opts,headers:h});if(!r.ok)throw new Error(`${r.status} ${r.statusText}: ${await r.text()}`);if(r.status===204)return undefined as T;const t=await r.text();return (t?JSON.parse(t):undefined) as T;}
-export async function login(email:string,password:string){const r=await req<{accessToken?:string;token?:string}>("/api/auth/login",{method:"POST",body:JSON.stringify({email,password})});const t=r.accessToken||r.token;if(!t)throw new Error("Login response has no accessToken/token. Check Phase 2 AuthController and update api.ts.");localStorage.setItem(KEY,t);}
-export const projects=()=>req<Project[]>("/api/projects"); export const addProject=(x:{name:string;projectKey:string;description:string})=>req<Project>("/api/projects",{method:"POST",body:JSON.stringify(x)}); export const sprints=(id:number)=>req<Sprint[]>(`/api/projects/${id}/sprints`); export const tasks=(id:number)=>req<Task[]>(`/api/tasks?projectId=${id}`); export const addTask=(x:Record<string,unknown>)=>req<Task>("/api/tasks",{method:"POST",body:JSON.stringify(x)}); export const editTask=(id:number,x:Task)=>req<Task>(`/api/tasks/${id}`,{method:"PUT",body:JSON.stringify(x)});
+import type { Project, Sprint, Task } from "../types";
+
+const BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "");
+const AUTH_BASE = (import.meta.env.VITE_AUTH_BASE_URL || "http://localhost:8081").replace(/\/$/, "");
+const KEY = "sprintpulse_token";
+
+export function getToken(): string | null {
+  return localStorage.getItem(KEY);
+}
+
+export const token = getToken;
+
+export function setToken(t: string | null): void {
+  if (t) {
+    localStorage.setItem(KEY, t);
+  } else {
+    localStorage.removeItem(KEY);
+  }
+}
+
+async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
+  const headers = new Headers(opts.headers);
+  if (!headers.has("Content-Type") && opts.body) {
+    headers.set("Content-Type", "application/json");
+  }
+  const authToken = getToken();
+  if (authToken && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${authToken}`);
+  }
+
+  const res = await fetch(`${BASE}${path}`, { ...opts, headers });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `HTTP ${res.status}`);
+  }
+  if (res.status === 204) {
+    return undefined as T;
+  }
+  return res.json() as Promise<T>;
+}
+
+export async function login(email: string, password: string) {
+  const res = await fetch(`${AUTH_BASE}/api/v1/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `HTTP ${res.status}`);
+  }
+  const r = (await res.json()) as { accessToken?: string; token?: string };
+  const access = r.accessToken ?? r.token ?? null;
+  setToken(access);
+  return r;
+}
+
+export function logout(): void {
+  setToken(null);
+}
+
+export const projects = () => req<Project[]>("/api/v1/projects");
+
+export const addProject = (x: { name: string; projectKey: string; description?: string }) =>
+  req<Project>("/api/v1/projects", {
+    method: "POST",
+    body: JSON.stringify(x),
+  });
+
+export const sprints = (projectId: string | number) =>
+  req<Sprint[]>(`/api/v1/projects/${projectId}/sprints`);
+
+export const tasks = (projectId: string | number) =>
+  req<Task[]>(`/api/v1/projects/${projectId}/tasks`);
+
+export const addTask = (
+  projectId: string | number,
+  x: { title: string; assigneeEmail?: string; priority?: string; status?: string }
+) =>
+  req<Task>(`/api/v1/projects/${projectId}/tasks`, {
+    method: "POST",
+    body: JSON.stringify(x),
+  });
+
+export const editTask = (
+  projectId: string | number,
+  taskId: string | number,
+  x: Partial<Task>
+) =>
+  req<Task>(`/api/v1/projects/${projectId}/tasks/${taskId}`, {
+    method: "PATCH",
+    body: JSON.stringify(x),
+  });
