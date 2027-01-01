@@ -1,11 +1,11 @@
-import type { Project, Sprint, Task } from "../types";
+﻿import type { Project, Sprint, Task } from "../types";
 
-const BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "");
-const AUTH_BASE = (import.meta.env.VITE_AUTH_BASE_URL || "http://localhost:8081").replace(/\/$/, "");
+const BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const AUTH_BASE = (import.meta.env.VITE_AUTH_BASE_URL || "").replace(/\/$/, "");
 const KEY = "sprintpulse_token";
 
 export function getToken(): string | null {
-  return localStorage.getItem(KEY);
+  const raw = localStorage.getItem(KEY); if (!raw || raw === "null" || raw === "undefined") return null; return raw.replace(/^"+|"+$/g, "");
 }
 
 export const token = getToken;
@@ -91,3 +91,4 @@ export const editTask = (
     method: "PATCH",
     body: JSON.stringify(x),
   });
+
