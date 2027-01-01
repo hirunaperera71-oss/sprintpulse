@@ -1,0 +1,1 @@
+export type Project={id:number;name:string;projectKey:string;description?:string}; export type Sprint={id:number;name:string;startDate?:string;endDate?:string;goal?:string}; export type Task={id:number;title:string;description?:string;status:string;priority?:string;assigneeEmail?:string;dueDate?:string;storyPoints?:number;taskType?:string};
